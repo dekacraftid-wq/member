@@ -188,11 +188,25 @@
       .price-old{color:var(--muted);font-size:.9rem;text-decoration:line-through;font-weight:600}
       .price-note{color:var(--muted);font-size:.82rem;font-weight:600}
       .btn-buy{
-        display:flex;align-items:center;justify-content:center;gap:8px;
+        display:flex;align-items:center;justify-content:center;gap:8px;width:100%;
         background:linear-gradient(135deg,var(--orange),var(--orange-2));color:#fff;
-        font-weight:700;font-size:.95rem;padding:12px 18px;border-radius:12px;min-height:48px;
+        border:0;font:inherit;font-weight:700;font-size:.95rem;padding:12px 18px;
+        border-radius:12px;min-height:48px;cursor:pointer;
       }
-      .btn-buy:hover{text-decoration:none;filter:brightness(1.05)}
+      .btn-buy:hover{filter:brightness(1.05)}
+      .btn-buy:disabled{opacity:.65;cursor:wait;filter:none}
+      .badge-owned{background:var(--green-soft);color:var(--green)}
+      .owned-note{
+        display:flex;align-items:center;justify-content:center;gap:8px;
+        background:var(--cream);border:1.5px dashed var(--line);color:var(--navy-soft);
+        font-weight:600;font-size:.9rem;padding:12px 18px;border-radius:12px;min-height:48px;text-align:center;
+      }
+      .buy-msg{display:none;margin-top:12px;padding:11px 14px;border-radius:12px;font-size:.87rem;font-weight:600;line-height:1.55}
+      .buy-msg.err{display:block;background:var(--red-soft);color:var(--red)}
+      .pay-note{margin:18px 0 0;color:var(--muted);font-size:.86rem;font-weight:600;text-align:center}
+      .pay-banner{display:none;border-radius:12px;padding:13px 16px;font-size:.92rem;font-weight:600;line-height:1.55;margin-bottom:18px}
+      .pay-banner.ok{display:block;background:var(--green-soft);color:var(--green)}
+      .pay-banner.err{display:block;background:var(--red-soft);color:var(--red)}
 
       /* ---------- Profil ---------- */
       .form-card{max-width:560px}
@@ -376,9 +390,11 @@
           <section class="section" id="sec-kelas">
             <div class="page-head">
               <h1>Kelas Saya</h1>
-              <p>Ini semua kelas dan tools Ruang Mentor. Yang belum kamu beli masih terkunci — klik tombolnya buat lihat detail dan cara belinya di web utama.</p>
+              <p>Ini semua kelas dan tools Ruang Mentor. Belinya langsung di sini — klik tombol Beli kelas, bayar lewat Doku, dan akses kelasmu langsung kebuka otomatis.</p>
             </div>
+            <div class="pay-banner" id="payBanner" role="status"></div>
             <div class="class-grid" id="classGrid"></div>
+            <p class="pay-note">Pembayaran diproses oleh Deka Craft, badan usaha di balik Ruang Mentor.</p>
           </section>
 
           <!-- ============ PROFIL ============ -->
@@ -425,16 +441,17 @@
         appId: "1:131024004705:web:1c3f21ce91a62e86cb2c20"
       };
       var LOGIN_URL = "https://login.ruangmentor.id/";
-      var MAIN_SITE_URL = "https://ruangmentor.id/";
+      var WORKER_URL = "https://ruang-mentor-doku.dekacraftid.workers.dev";
       // Pengalihan ke halaman login HANYA berlaku di situs live.
       // Di host lain (mis. pratinjau) halaman tidak boleh dialihkan,
       // karena pengalihan keluar membuat pratinjau gagal dimuat;
       // di sana tampilkan dashboard contoh sebagai gantinya.
       var isLiveHost = window.location.hostname === "member.ruangmentor.id";
 
-      /* ---------- Data kelas (harga & deskripsi mengikuti web utama ruangmentor.id) ---------- */
+      /* ---------- Data kelas ---------- */
       var CLASSES = [
         {
+          id: "youtube",
           name: "Kelas YouTube x Muse",
           cat: "Kelas Online",
           desc: "YouTube Automation Masterclass. Bangun channel YouTube pakai bantuan AI, dari ide konten sampai upload.",
@@ -443,23 +460,34 @@
           icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FF6B00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"/><polygon points="9.75 15.02 15.5 11.75 9.75 8.48" fill="#FF6B00" stroke="none"/></svg>'
         },
         {
+          id: "vidora",
           name: "Vidora",
           cat: "Aplikasi & Tools",
           desc: "Tools affiliate buat bikin video produk: cukup tempel link produk, videonya langsung jadi. Nggak perlu syuting sendiri.",
-          price: "Info harga di web utama",
+          price: "Rp35.000",
+          priceOld: "Rp100.000",
           icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FF6B00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="23 7 16 12 23 17" /><path d="M14 5H3a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z"/></svg>'
         }
       ];
 
       var lockSvg = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
+      var checkSvg = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+
+      // Diisi dari field ownedClasses dokumen users/{uid} di Firestore
+      // (array berisi "youtube" dan/atau "vidora").
+      var ownedClasses = [];
 
       function renderClasses() {
         var grid = document.getElementById("classGrid");
         var html = "";
         CLASSES.forEach(function (c) {
+          var owned = ownedClasses.indexOf(c.id) !== -1;
           html += '<article class="class-card">'
             + '<div class="class-top"><div class="class-icon">' + c.icon + '</div>'
-            + '<span class="badge-lock">' + lockSvg + 'Belum dibeli</span></div>'
+            + (owned
+                ? '<span class="badge-lock badge-owned">' + checkSvg + 'Sudah dibeli</span>'
+                : '<span class="badge-lock">' + lockSvg + 'Belum dibeli</span>')
+            + '</div>'
             + '<div class="class-cat">' + c.cat + '</div>'
             + '<h3>' + c.name + '</h3>'
             + '<p class="desc">' + c.desc + '</p>'
@@ -467,12 +495,65 @@
             + (c.priceOld ? '<span class="price-old">' + c.priceOld + '</span>' : '')
             + (c.priceNote ? '<span class="price-note">' + c.priceNote + '</span>' : '')
             + '</div>'
-            + '<a class="btn-buy" href="' + MAIN_SITE_URL + '" target="_blank" rel="noopener">Beli kelas</a>'
+            + (owned
+                ? '<div class="owned-note">Link akses dikirim ke email kamu.</div>'
+                : '<button class="btn-buy" type="button" data-buy="' + c.id + '">Beli kelas</button>'
+                  + '<div class="buy-msg" id="buyMsg-' + c.id + '" role="status"></div>')
             + '</article>';
         });
         grid.innerHTML = html;
       }
       renderClasses();
+
+      /* ---------- Pembelian lewat Worker pembayaran Doku ---------- */
+      function showBuyMsg(productId, text) {
+        var el = document.getElementById("buyMsg-" + productId);
+        if (!el) return;
+        el.className = "buy-msg err";
+        el.textContent = text;
+      }
+
+      function buyClass(productId, btn) {
+        if (!currentUser) {
+          showBuyMsg(productId, "Kamu belum login. Login dulu di member.ruangmentor.id, baru bisa beli kelas di sini.");
+          return;
+        }
+        var originalText = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = "Memproses…";
+        currentUser.getIdToken()
+          .then(function (idToken) {
+            return fetch(WORKER_URL + "/create-payment", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ idToken: idToken, productId: productId })
+            });
+          })
+          .then(function (res) {
+            return res.json().catch(function () { return {}; }).then(function (data) {
+              return { ok: res.ok, data: data };
+            });
+          })
+          .then(function (result) {
+            var data = result.data || {};
+            if (result.ok && data.paymentUrl) {
+              window.location.href = data.paymentUrl;
+              return;
+            }
+            throw new Error(data.error || data.message || "Pembayaran belum bisa dibuat. Coba lagi ya.");
+          })
+          .catch(function (err) {
+            btn.disabled = false;
+            btn.textContent = originalText;
+            showBuyMsg(productId, err && err.message ? err.message : "Pembayaran belum bisa dibuat. Coba lagi ya.");
+          });
+      }
+
+      document.getElementById("classGrid").addEventListener("click", function (ev) {
+        var btn = ev.target.closest ? ev.target.closest("[data-buy]") : null;
+        if (!btn || btn.disabled) return;
+        buyClass(btn.getAttribute("data-buy"), btn);
+      });
 
       /* ---------- Navigasi antar bagian ---------- */
       var navBtns = document.querySelectorAll("[data-nav]");
@@ -488,6 +569,31 @@
       navBtns.forEach(function (b) {
         b.addEventListener("click", function () { showSection(b.getAttribute("data-nav")); });
       });
+
+      /* ---------- Kembalian dari pembayaran Doku ---------- */
+      var paymentStatus = null;
+      (function () {
+        var params = new URLSearchParams(window.location.search);
+        var p = params.get("payment");
+        if (p !== "success" && p !== "cancelled") return;
+        paymentStatus = p;
+        var banner = document.getElementById("payBanner");
+        if (p === "success") {
+          banner.className = "pay-banner ok";
+          banner.textContent = "Pembayaran berhasil, akses kelas kamu sudah dibuka.";
+        } else {
+          banner.className = "pay-banner err";
+          banner.textContent = "Pembayaran dibatalkan, silakan coba lagi.";
+        }
+        showSection("kelas");
+        // Bersihkan parameter dari URL supaya pesannya tidak muncul lagi saat halaman dimuat ulang.
+        params.delete("payment");
+        var qs = params.toString();
+        var clean = window.location.pathname + (qs ? "?" + qs : "") + window.location.hash;
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState(null, "", clean);
+        }
+      })();
 
       /* ---------- Sapaan berdasarkan waktu ---------- */
       (function () {
@@ -528,7 +634,7 @@
       function applyStats(d) {
         d = d || {};
         function num(v) { var n = Number(v); return isFinite(n) && n > 0 ? n : 0; }
-        document.getElementById("statClasses").textContent = num(d.ownedClasses);
+        document.getElementById("statClasses").textContent = Array.isArray(d.ownedClasses) ? d.ownedClasses.length : 0;
         document.getElementById("statMaterials").textContent = num(d.completedMaterials);
         document.getElementById("statProgress").textContent = num(d.progress) + "%";
         document.getElementById("statEbooks").textContent = num(d.ebooks);
@@ -541,11 +647,15 @@
             var data = snap.exists ? snap.data() : {};
             applyIdentity(data.name || user.displayName || "", user.email || "");
             if (data.wa) document.getElementById("inputWa").value = data.wa;
+            ownedClasses = Array.isArray(data.ownedClasses) ? data.ownedClasses : [];
             applyStats(data);
+            renderClasses();
           })
           .catch(function () {
             applyIdentity(user.displayName || "", user.email || "");
+            ownedClasses = [];
             applyStats({});
+            renderClasses();
           });
       }
 
@@ -587,6 +697,11 @@
             }
             currentUser = user;
             loadUserDoc(user);
+            if (paymentStatus === "success") {
+              // Webhook Doku bisa saja baru menulis akses sesaat setelah member kembali;
+              // muat ulang data user sekali lagi beberapa detik kemudian.
+              setTimeout(function () { if (currentUser) loadUserDoc(currentUser); }, 3000);
+            }
             hideVeil();
           });
         }
