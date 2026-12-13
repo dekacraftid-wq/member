@@ -1075,10 +1075,12 @@
       // (array berisi "youtube" dan/atau "vidora").
       var ownedClasses = [];
 
-      /* ---------- Produk dinamis dari Firestore ----------
-         Daftar produk utama dibaca dari collection "products"
-         (diatur dari dashboard admin). CLASSES di atas hanya cadangan
-         tampilan kalau data Firestore belum termuat / koleksi kosong. */
+      /* ---------- Produk dinamis dari Worker ----------
+         Daftar produk utama diambil dari endpoint /products di Worker
+         (diatur dari dashboard admin). Koleksi products di Firestore
+         tidak dibaca langsung dari browser karena di dalamnya ada link
+         akses berbayar. CLASSES di atas hanya cadangan tampilan kalau
+         data dari Worker belum termuat / daftarnya kosong. */
       var GENERIC_ICON = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FF6B00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>';
       var extLinkSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="21" y1="3" x2="10" y2="14"/></svg>';
       var products = null; // null = pakai CLASSES sebagai cadangan
@@ -1116,14 +1118,31 @@
         };
       }
       function loadProducts() {
-        if (!db) return;
-        db.collection("products").get()
-          .then(function (snap) {
+        var user = (typeof firebase !== "undefined" && firebase.auth)
+          ? firebase.auth().currentUser
+          : currentUser;
+        if (!user) return; // belum login: biarkan kartu cadangan tampil
+        user.getIdToken()
+          .then(function (idToken) {
+            return fetch(WORKER_URL + "/products", {
+              method: "GET",
+              headers: { "Authorization": "Bearer " + idToken }
+            });
+          })
+          .then(function (res) {
+            if (!res.ok) throw new Error("Gagal memuat daftar produk");
+            return res.json();
+          })
+          .then(function (data) {
+            var items = (data && Array.isArray(data.products)) ? data.products : [];
             var list = [];
-            snap.forEach(function (doc) {
-              var d = doc.data() || {};
-              if (d.active === false) return; // produk nonaktif tidak ditampilkan
-              list.push(productCardShape(doc.id, d));
+            items.forEach(function (item) {
+              if (!item || item.active === false) return; // produk nonaktif tidak ditampilkan
+              list.push(productCardShape(item.productId, {
+                name: item.name,
+                priceIdr: item.priceIdr,
+                links: item.links
+              }));
             });
             if (list.length) {
               products = list;
@@ -1131,7 +1150,7 @@
             }
           })
           .catch(function () {
-            // Gagal baca (mis. belum login / rules): biarkan cadangan tampil.
+            // Gagal ambil data: biarkan kartu cadangan tetap tampil.
           });
       }
 
