@@ -1242,12 +1242,20 @@
                   + '<div class="buy-msg" id="buyMsg-' + c.id + '" role="status"></div>')
             + '</article>';
           if (owned) html += card;
-          if (c.active !== false) dashHtml += card;
+          if (c.active !== false) {
+            dashHtml += owned
+              ? card.replace(ownedHtml(c), '<button class="btn-buy" type="button" data-goto="kelas">Buka di Produk Saya</button>')
+              : card;
+          }
         });
         grid.innerHTML = html || '<div class="card"><h2>Belum ada produk yang kamu beli</h2><p class="sub">Produk yang sudah kamu beli akan tampil di sini lengkap dengan materinya. Lihat produk Ruang Mentor di Dashboard, lalu klik tombol Beli produk.</p></div>';
         if (dashGrid) dashGrid.innerHTML = dashHtml;
       }
       renderClasses();
+      document.addEventListener("click", function (e) {
+        var b = e.target && e.target.closest ? e.target.closest("[data-goto]") : null;
+        if (b && typeof showSection === "function") showSection(b.getAttribute("data-goto"));
+      });
 
       /* ---------- Pembelian lewat Worker pembayaran Doku ---------- */
       function showBuyMsg(productId, text) {
