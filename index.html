@@ -1177,7 +1177,7 @@
           cat: extra ? extra.cat : "",
           desc: extra ? extra.desc : "",
           price: formatRp(d.priceIdr),
-          priceOld: extra ? extra.priceOld : "",
+          priceOld: (d.oldPriceIdr && d.oldPriceIdr > d.priceIdr) ? formatRp(d.oldPriceIdr) : (extra ? extra.priceOld : ""),
           priceNote: extra ? extra.priceNote : "",
           icon: extra ? extra.icon : GENERIC_ICON,
           links: Array.isArray(d.links) ? d.links : [],
@@ -1209,6 +1209,7 @@
               list.push(productCardShape(item.productId, {
                 name: item.name,
                 priceIdr: item.priceIdr,
+                oldPriceIdr: item.oldPriceIdr || 0,
                 links: item.links,
                 lessons: item.lessons,
                 active: item.active
