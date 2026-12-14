@@ -890,7 +890,7 @@
           </button>
           <button class="nav-btn" type="button" data-nav="kelas">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3D4B6B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-            Kelas Saya
+            Produk Saya
           </button>
           <button class="nav-btn" type="button" data-nav="profil">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3D4B6B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
@@ -934,7 +934,7 @@
                   <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#FF6B00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
                 </div>
                 <div class="s-num" id="statClasses">0</div>
-                <div class="s-label">Kelas dimiliki</div>
+                <div class="s-label">Produk dimiliki</div>
               </div>
               <div class="stat">
                 <div class="s-icon">
@@ -966,8 +966,8 @@
                 <div class="step">
                   <div class="step-num">1</div>
                   <div>
-                    <h3>Buka menu Kelas Saya</h3>
-                    <p>Di sana ada semua kelas dan tools Ruang Mentor. Kelas yang sudah kamu beli akan terbuka di situ, lengkap dengan materinya.</p>
+                    <h3>Buka menu Produk Saya</h3>
+                    <p>Di sana ada produk yang sudah kamu beli, lengkap dengan materinya. Produk lain yang belum kamu beli bisa dilihat dan dibeli dari Dashboard.</p>
                   </div>
                 </div>
                 <div class="step">
@@ -981,18 +981,24 @@
                   <div class="step-num">3</div>
                   <div>
                     <h3>Ada kendala? Hubungi admin</h3>
-                    <p>Kalau ada yang bingung atau akses kelasmu belum terbuka, chat admin lewat WhatsApp di <a href="https://wa.me/6281392974723" target="_blank" rel="noopener">0813-9297-4723</a>. Sebutkan email yang kamu pakai buat login.</p>
+                    <p>Kalau ada yang bingung atau akses produkmu belum terbuka, chat admin lewat WhatsApp di <a href="https://wa.me/6281392974723" target="_blank" rel="noopener">0813-9297-4723</a>. Sebutkan email yang kamu pakai buat login.</p>
                   </div>
                 </div>
               </div>
             </div>
+                      <div class="card">
+              <h2>Produk Ruang Mentor</h2>
+              <p class="sub">Semua kelas dan tools Ruang Mentor. Klik tombol Beli produk, bayar lewat Doku, dan aksesnya langsung kebuka otomatis di menu Produk Saya.</p>
+              <div class="class-grid" id="dashGrid"></div>
+              <p class="pay-note">Pembayaran diproses oleh Deka Craft, mitra pembayaran resmi Ruang Mentor.</p>
+            </div>
           </section>
 
-          <!-- ============ KELAS SAYA ============ -->
+          <!-- ============ PRODUK SAYA ============ -->
           <section class="section" id="sec-kelas">
             <div class="page-head">
-              <h1>Kelas Saya</h1>
-              <p>Ini semua kelas dan tools Ruang Mentor. Belinya langsung di sini — klik tombol Beli kelas, bayar lewat Doku, dan akses kelasmu langsung kebuka otomatis.</p>
+              <h1>Produk Saya</h1>
+              <p>Ini produk yang sudah kamu beli. Materinya langsung bisa kamu buka dari sini. Produk lain yang belum kamu beli ada di Dashboard.</p>
             </div>
             <div class="pay-banner" id="payBanner" role="status"></div>
             <div class="class-grid" id="classGrid"></div>
@@ -1118,7 +1124,8 @@
           priceOld: extra ? extra.priceOld : "",
           priceNote: extra ? extra.priceNote : "",
           icon: extra ? extra.icon : GENERIC_ICON,
-          links: Array.isArray(d.links) ? d.links : []
+          links: Array.isArray(d.links) ? d.links : [],
+          active: d.active !== false
         };
       }
       function loadProducts() {
@@ -1145,7 +1152,8 @@
               list.push(productCardShape(item.productId, {
                 name: item.name,
                 priceIdr: item.priceIdr,
-                links: item.links
+                links: item.links,
+                active: item.active
               }));
             });
             if (list.length) {
@@ -1209,11 +1217,13 @@
       
       function renderClasses() {
         var grid = document.getElementById("classGrid");
+        var dashGrid = document.getElementById("dashGrid");
         var list = products && products.length ? products : CLASSES;
         var html = "";
+        var dashHtml = "";
         list.forEach(function (c) {
           var owned = ownedClasses.indexOf(c.id) !== -1;
-          html += '<article class="class-card">'
+          var card = '<article class="class-card">'
             + '<div class="class-top"><div class="class-icon">' + c.icon + '</div>'
             + (owned
                 ? '<span class="badge-lock badge-owned">' + checkSvg + 'Sudah dibeli</span>'
@@ -1228,11 +1238,14 @@
             + '</div>'
             + (owned
                 ? ownedHtml(c)
-                : '<button class="btn-buy" type="button" data-buy="' + c.id + '">Beli kelas</button>'
+                : '<button class="btn-buy" type="button" data-buy="' + c.id + '">Beli produk</button>'
                   + '<div class="buy-msg" id="buyMsg-' + c.id + '" role="status"></div>')
             + '</article>';
+          if (owned) html += card;
+          if (c.active !== false) dashHtml += card;
         });
-        grid.innerHTML = html;
+        grid.innerHTML = html || '<div class="card"><h2>Belum ada produk yang kamu beli</h2><p class="sub">Produk yang sudah kamu beli akan tampil di sini lengkap dengan materinya. Lihat produk Ruang Mentor di Dashboard, lalu klik tombol Beli produk.</p></div>';
+        if (dashGrid) dashGrid.innerHTML = dashHtml;
       }
       renderClasses();
 
@@ -1311,7 +1324,7 @@
         var banner = document.getElementById("payBanner");
         if (p === "success") {
           banner.className = "pay-banner ok";
-          banner.textContent = "Pembayaran berhasil, akses kelas kamu sudah dibuka.";
+          banner.textContent = "Pembayaran berhasil, akses produk kamu sudah dibuka.";
         } else {
           banner.className = "pay-banner err";
           banner.textContent = "Pembayaran dibatalkan, silakan coba lagi.";
