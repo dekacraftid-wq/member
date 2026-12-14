@@ -220,6 +220,50 @@
       .pay-banner{display:none;border-radius:12px;padding:13px 16px;font-size:.92rem;font-weight:600;line-height:1.55;margin-bottom:18px}
       .pay-banner.ok{display:block;background:var(--green-soft);color:var(--green)}
       .pay-banner.err{display:block;background:var(--red-soft);color:var(--red)}
+      /* ---------- LMS multi-materi ---------- */
+      .progress-line{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:.86rem;font-weight:700;color:var(--navy-soft)}
+      .progress-bar{flex:1;height:9px;border-radius:999px;background:#EEF1F6;overflow:hidden}
+      .progress-bar i{display:block;height:100%;background:linear-gradient(135deg,var(--orange),var(--orange-2));border-radius:999px}
+      .btn-open-class{margin-bottom:10px}
+      .lesson-layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start}
+      .lesson-head{background:linear-gradient(135deg,var(--navy),#24365E);color:#fff;border-radius:20px;padding:22px;margin-bottom:18px;display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap}
+      .lesson-head h1{margin:6px 0 8px;font-size:1.45rem;font-weight:800;line-height:1.25}
+      .lesson-head .meta{font-size:.88rem;font-weight:600;opacity:.9}
+      .lesson-back{background:none;border:0;color:#fff;font:inherit;font-weight:700;cursor:pointer;padding:0;font-size:.9rem}
+      .lesson-progress{min-width:150px}
+      .lesson-progress .pct{font-size:1.7rem;font-weight:800;line-height:1}
+      .lesson-progress .lbl{font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.85;margin-bottom:6px}
+      .lesson-progress .progress-bar{background:rgba(255,255,255,.25);margin-top:8px}
+      .lesson-progress .progress-bar i{background:var(--orange)}
+      .lesson-player{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:16px;overflow:hidden}
+      .lesson-player iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+      .lesson-watermark{position:absolute;right:12px;bottom:52px;z-index:2;pointer-events:none;color:rgba(255,255,255,.75);font-size:.78rem;font-weight:700;text-shadow:0 1px 4px rgba(0,0,0,.7)}
+      .lesson-nav{display:flex;justify-content:space-between;gap:10px;margin:14px 0;flex-wrap:wrap}
+      .btn-lesson{flex:1;min-width:130px;display:flex;align-items:center;justify-content:center;gap:7px;background:var(--white);border:1.5px solid var(--line);color:var(--navy);font:inherit;font-weight:700;font-size:.92rem;padding:12px 14px;border-radius:12px;min-height:48px;cursor:pointer}
+      .btn-lesson:disabled{opacity:.45;cursor:default}
+      .btn-lesson.done{background:var(--green-soft);border-color:transparent;color:var(--green)}
+      .lesson-info{background:var(--white);border:1px solid var(--line-soft);border-radius:18px;box-shadow:var(--shadow-sm);padding:20px}
+      .lesson-info h2{margin:8px 0 4px;font-size:1.2rem;font-weight:800}
+      .lesson-badges{display:flex;gap:8px;flex-wrap:wrap}
+      .lesson-badge{background:var(--orange-soft);color:var(--orange-dark);font-size:.76rem;font-weight:800;padding:6px 11px;border-radius:999px}
+      .lesson-badge.gray{background:#EEF1F6;color:var(--navy-soft)}
+      .lesson-list{background:var(--white);border:1px solid var(--line-soft);border-radius:18px;box-shadow:var(--shadow-sm);padding:18px;position:sticky;top:18px}
+      .lesson-list h2{margin:0 0 2px;font-size:1.05rem;font-weight:800}
+      .lesson-list .sub{margin:0 0 12px;color:var(--muted);font-size:.85rem;font-weight:600}
+      .lesson-chapter{margin:14px 0 6px;font-size:.76rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+      .lesson-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-left:3px solid transparent;font:inherit;padding:10px;border-radius:10px;cursor:pointer;color:var(--navy)}
+      .lesson-item:hover{background:var(--cream)}
+      .lesson-item.active{background:var(--orange-soft);border-left-color:var(--orange)}
+      .lesson-item .t{flex:1;font-size:.92rem;font-weight:600;line-height:1.4}
+      .lesson-item.active .t{font-weight:800}
+      .lesson-item .playing{display:block;font-size:.76rem;font-weight:700;color:var(--orange-dark)}
+      .lesson-item .dur{color:var(--muted);font-size:.82rem;font-weight:600;white-space:nowrap}
+      .lesson-check{flex:0 0 24px;width:24px;height:24px;border-radius:50%;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center}
+      .lesson-play{flex:0 0 24px;width:24px;height:24px;border-radius:50%;background:var(--orange);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.65rem}
+      .lesson-dot{flex:0 0 24px;width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center}
+      .continue-card{display:none}
+      .continue-card.show{display:block}
+      @media(max-width:900px){.lesson-layout{grid-template-columns:1fr}.lesson-list{position:static}}
 
       /* ---------- Profil ---------- */
       .form-card{max-width:560px}
@@ -959,6 +1003,8 @@
               </div>
             </div>
 
+            <div class="card continue-card" id="continueCard"></div>
+
             <div class="card">
               <h2>Member Baru? Simak Panduan Ini Terlebih Dahulu</h2>
               <p class="sub">Tiga langkah gampang buat mulai pakai member area ini. Pelan-pelan saja, ikuti urutannya.</p>
@@ -1003,6 +1049,11 @@
             <div class="pay-banner" id="payBanner" role="status"></div>
             <div class="class-grid" id="classGrid"></div>
             
+          </section>
+
+          <!-- ============ HALAMAN KELAS (LMS) ============ -->
+          <section class="section" id="sec-lesson">
+            <div id="lessonRoot"></div>
           </section>
 
           <!-- ============ PROFIL ============ -->
@@ -1084,6 +1135,11 @@
       // Diisi dari field ownedClasses dokumen users/{uid} di Firestore
       // (array berisi "youtube" dan/atau "vidora").
       var ownedClasses = [];
+      var lessonProgress = {}; // { productId: [lessonId selesai] }
+      var lastLesson = {}; // { productId: lessonId terakhir dibuka }
+      var memberDisplayName = "";
+      var currentLessonProductId = null;
+      var currentLessonIndex = 0;
 
       /* ---------- Produk dinamis dari Worker ----------
          Daftar produk utama diambil dari endpoint /products di Worker
@@ -1125,6 +1181,7 @@
           priceNote: extra ? extra.priceNote : "",
           icon: extra ? extra.icon : GENERIC_ICON,
           links: Array.isArray(d.links) ? d.links : [],
+          lessons: Array.isArray(d.lessons) ? d.lessons : [],
           active: d.active !== false
         };
       }
@@ -1153,6 +1210,7 @@
                 name: item.name,
                 priceIdr: item.priceIdr,
                 links: item.links,
+                lessons: item.lessons,
                 active: item.active
               }));
             });
@@ -1215,6 +1273,220 @@
       }
 
       
+
+      /* ---------- LMS multi-materi ---------- */
+      function lessonsOf(c) {
+        return (c && Array.isArray(c.lessons) ? c.lessons : []).filter(function (l) {
+          return l && l.title && l.url && /^https?:\/\//i.test(String(l.url));
+        });
+      }
+      function doneLessonIds(productId) {
+        var arr = lessonProgress[productId];
+        return Array.isArray(arr) ? arr : [];
+      }
+      function lessonStats(c) {
+        var lessons = lessonsOf(c);
+        var done = doneLessonIds(c.id);
+        var doneCount = lessons.filter(function (l) { return done.indexOf(l.id) !== -1; }).length;
+        var totalMin = lessons.reduce(function (a, l) { return a + (Number(l.durationMin) || 0); }, 0);
+        return {
+          lessons: lessons, doneCount: doneCount, total: lessons.length,
+          totalMin: totalMin,
+          pct: lessons.length ? Math.round(doneCount * 100 / lessons.length) : 0
+        };
+      }
+      function fmtDuration(min) {
+        min = Number(min) || 0;
+        if (!min) return "";
+        if (min < 60) return min + " mnt";
+        var h = Math.floor(min / 60), m = min % 60;
+        return h + " jam" + (m ? " " + m + " mnt" : "");
+      }
+      function ownedCardHtml(c) {
+        var st = lessonStats(c);
+        var html = "";
+        if (st.total) {
+          html += '<div class="progress-line"><span>' + st.doneCount + "/" + st.total + ' materi selesai</span>'
+            + '<span class="progress-bar"><i style="width:' + st.pct + '%"></i></span><span>' + st.pct + '%</span></div>'
+            + '<button class="btn-buy btn-open-class" type="button" data-open-class="' + escHtml(c.id) + '">Buka Kelas</button>';
+          var links = (Array.isArray(c.links) ? c.links : []).filter(function (l) { return l && l.url; });
+          if (links.length) html += ownedHtml(c);
+          return html;
+        }
+        return ownedHtml(c);
+      }
+      function updateLessonStats() {
+        var list = products && products.length ? products : CLASSES;
+        var ownedWithLessons = list.filter(function (c) {
+          return ownedClasses.indexOf(c.id) !== -1 && lessonsOf(c).length;
+        });
+        if (!ownedWithLessons.length) return; // biarkan statistik lama
+        var totalDone = 0, pctSum = 0;
+        ownedWithLessons.forEach(function (c) {
+          var st = lessonStats(c);
+          totalDone += st.doneCount;
+          pctSum += st.pct;
+        });
+        var elM = document.getElementById("statMaterials");
+        var elP = document.getElementById("statProgress");
+        if (elM) elM.textContent = totalDone;
+        if (elP) elP.textContent = Math.round(pctSum / ownedWithLessons.length) + "%";
+      }
+      function renderContinueCard() {
+        var card = document.getElementById("continueCard");
+        if (!card) return;
+        var list = products && products.length ? products : CLASSES;
+        var target = null;
+        list.forEach(function (c) {
+          if (!target && ownedClasses.indexOf(c.id) !== -1 && lessonsOf(c).length) target = c;
+        });
+        if (!target) { card.className = "card continue-card"; card.innerHTML = ""; return; }
+        var st = lessonStats(target);
+        var lastId = lastLesson[target.id];
+        var last = null;
+        st.lessons.forEach(function (l) { if (l.id === lastId) last = l; });
+        if (!last) last = st.lessons[0];
+        card.className = "card continue-card show";
+        card.innerHTML = "<h2>Lanjutkan Belajar</h2>"
+          + '<p class="sub">' + escHtml(target.name) + " · Terakhir: " + escHtml(last.title)
+          + " · " + st.doneCount + " dari " + st.total + " materi selesai (" + st.pct + "%)</p>"
+          + '<div class="progress-line"><span class="progress-bar"><i style="width:' + st.pct + '%"></i></span></div>'
+          + '<button class="btn-buy" type="button" data-open-class="' + escHtml(target.id) + '">Lanjutkan</button>';
+      }
+      function saveLessonState() {
+        if (typeof db === "undefined" || !db || typeof currentUser === "undefined" || !currentUser) return;
+        db.collection("users").doc(currentUser.uid).set(
+          { lessonProgress: lessonProgress, lastLesson: lastLesson }, { merge: true }
+        ).catch(function () {});
+      }
+      function openClass(productId) {
+        var list = products && products.length ? products : CLASSES;
+        var c = null;
+        list.forEach(function (x) { if (x.id === productId) c = x; });
+        if (!c || ownedClasses.indexOf(c.id) === -1 || !lessonsOf(c).length) return;
+        currentLessonProductId = c.id;
+        var lessons = lessonsOf(c);
+        var idx = 0;
+        lessons.forEach(function (l, i) { if (l.id === lastLesson[c.id]) idx = i; });
+        currentLessonIndex = idx;
+        renderLessonPage();
+        showSection("lesson");
+      }
+      function renderLessonPage() {
+        var root = document.getElementById("lessonRoot");
+        if (!root) return;
+        var list = products && products.length ? products : CLASSES;
+        var c = null;
+        list.forEach(function (x) { if (x.id === currentLessonProductId) c = x; });
+        if (!c) { root.innerHTML = ""; return; }
+        var st = lessonStats(c);
+        var lessons = st.lessons;
+        if (currentLessonIndex < 0) currentLessonIndex = 0;
+        if (currentLessonIndex > lessons.length - 1) currentLessonIndex = lessons.length - 1;
+        var lesson = lessons[currentLessonIndex];
+        var done = doneLessonIds(c.id);
+        var isDone = done.indexOf(lesson.id) !== -1;
+        var videoId = youtubeVideoId(lesson.url);
+        var who = memberDisplayName || ((typeof currentUser !== "undefined" && currentUser && currentUser.displayName) || "");
+        var em = (typeof currentUser !== "undefined" && currentUser && currentUser.email) || "";
+        var watermark = (who ? who + " · " : "") + em;
+        var player = videoId
+          ? '<div class="lesson-player"><iframe src="https://www.youtube-nocookie.com/embed/'
+            + encodeURIComponent(videoId) + '?rel=0&amp;modestbranding=1" title="' + escHtml(lesson.title)
+            + '" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"'
+            + ' referrerpolicy="strict-origin-when-cross-origin"></iframe>'
+            + (watermark ? '<div class="lesson-watermark">' + escHtml(watermark) + "</div>" : "")
+            + "</div>"
+          : '<div class="lesson-info"><p class="sub">Video materi ini dibuka lewat link berikut.</p>'
+            + '<a class="access-link" href="' + escHtml(lesson.url) + '" target="_blank" rel="noopener">'
+            + extLinkSvg + "<span>Tonton materi</span></a></div>";
+        var fileHtml = "";
+        if (lesson.fileUrl && /^https?:\/\//i.test(String(lesson.fileUrl))) {
+          fileHtml = '<h3 style="margin:18px 0 8px;font-size:1rem;font-weight:800">File pendukung</h3>'
+            + '<a class="access-link" href="' + escHtml(lesson.fileUrl) + '" target="_blank" rel="noopener">'
+            + extLinkSvg + "<span>" + escHtml(lesson.fileLabel || "Unduh file pendukung") + "</span></a>";
+        }
+        var listHtml = '<div class="lesson-list"><h2>Daftar materi</h2><p class="sub">'
+          + st.doneCount + "/" + st.total + " selesai</p>";
+        var lastChapter = null;
+        lessons.forEach(function (l, i) {
+          var chapter = l.chapter || "";
+          if (chapter && chapter !== lastChapter) {
+            listHtml += '<div class="lesson-chapter">' + escHtml(chapter) + "</div>";
+            lastChapter = chapter;
+          }
+          var lDone = done.indexOf(l.id) !== -1;
+          var active = i === currentLessonIndex;
+          var icon = active
+            ? '<span class="lesson-play">&#9654;</span>'
+            : lDone
+              ? '<span class="lesson-check">' + checkSvg + "</span>"
+              : '<span class="lesson-dot"></span>';
+          listHtml += '<button class="lesson-item' + (active ? " active" : "") + '" type="button" data-lesson-index="' + i + '">'
+            + icon
+            + '<span class="t">' + escHtml(l.title)
+            + (active ? '<span class="playing">Sedang diputar</span>' : "")
+            + "</span>"
+            + (l.durationMin ? '<span class="dur">' + escHtml(fmtDuration(l.durationMin)) + "</span>" : "")
+            + "</button>";
+        });
+        listHtml += "</div>";
+        root.innerHTML =
+          '<div class="lesson-head"><div>'
+          + '<button class="lesson-back" type="button" data-goto="kelas">&larr; Produk Saya</button>'
+          + "<h1>" + escHtml(c.name) + "</h1>"
+          + '<div class="meta">' + st.total + " materi"
+          + (st.totalMin ? " · " + escHtml(fmtDuration(st.totalMin)) : "")
+          + " · " + st.doneCount + "/" + st.total + " selesai</div></div>"
+          + '<div class="lesson-progress"><div class="lbl">Progres</div><div class="pct">' + st.pct + '%</div>'
+          + '<div class="progress-bar"><i style="width:' + st.pct + '%"></i></div></div></div>'
+          + '<div class="lesson-layout"><div>'
+          + player
+          + '<div class="lesson-nav">'
+          + '<button class="btn-lesson" type="button" data-lesson-nav="prev"' + (currentLessonIndex === 0 ? " disabled" : "") + '>&lsaquo; Sebelumnya</button>'
+          + '<button class="btn-lesson' + (isDone ? " done" : "") + '" type="button" data-lesson-nav="done">'
+          + (isDone ? checkSvg + " Sudah selesai" : "Selesai") + "</button>"
+          + '<button class="btn-lesson" type="button" data-lesson-nav="next"' + (currentLessonIndex >= lessons.length - 1 ? " disabled" : "") + '>Berikutnya &rsaquo;</button>'
+          + "</div>"
+          + '<div class="lesson-info"><div class="lesson-badges">'
+          + '<span class="lesson-badge">Materi ' + (currentLessonIndex + 1) + " dari " + st.total + "</span>"
+          + (lesson.durationMin ? '<span class="lesson-badge gray">' + escHtml(fmtDuration(lesson.durationMin)) + "</span>" : "")
+          + "</div><h2>" + escHtml(lesson.title) + "</h2>"
+          + fileHtml
+          + "</div></div>"
+          + listHtml
+          + "</div>";
+      }
+      function gotoLesson(index) {
+        var list = products && products.length ? products : CLASSES;
+        var c = null;
+        list.forEach(function (x) { if (x.id === currentLessonProductId) c = x; });
+        if (!c) return;
+        var lessons = lessonsOf(c);
+        if (index < 0 || index > lessons.length - 1) return;
+        currentLessonIndex = index;
+        lastLesson[c.id] = lessons[index].id;
+        saveLessonState();
+        renderLessonPage();
+        window.scrollTo({ top: 0 });
+      }
+      function toggleLessonDone() {
+        var list = products && products.length ? products : CLASSES;
+        var c = null;
+        list.forEach(function (x) { if (x.id === currentLessonProductId) c = x; });
+        if (!c) return;
+        var lesson = lessonsOf(c)[currentLessonIndex];
+        if (!lesson) return;
+        var done = doneLessonIds(c.id).slice();
+        var i = done.indexOf(lesson.id);
+        if (i === -1) done.push(lesson.id); else done.splice(i, 1);
+        lessonProgress[c.id] = done;
+        lastLesson[c.id] = lesson.id;
+        saveLessonState();
+        renderLessonPage();
+        renderClasses();
+      }
+
       function renderClasses() {
         var grid = document.getElementById("classGrid");
         var dashGrid = document.getElementById("dashGrid");
@@ -1237,23 +1509,38 @@
             + (c.priceNote ? '<span class="price-note">' + escHtml(c.priceNote) + '</span>' : '')
             + '</div>'
             + (owned
-                ? ownedHtml(c)
+                ? ownedCardHtml(c)
                 : '<button class="btn-buy" type="button" data-buy="' + c.id + '">Beli produk</button>'
                   + '<div class="buy-msg" id="buyMsg-' + c.id + '" role="status"></div>')
             + '</article>';
           if (owned) html += card;
           if (c.active !== false) {
             dashHtml += owned
-              ? card.replace(ownedHtml(c), '<button class="btn-buy" type="button" data-goto="kelas">Buka di Produk Saya</button>')
+              ? card.replace(ownedCardHtml(c), '<button class="btn-buy" type="button" data-goto="kelas">Buka di Produk Saya</button>')
               : card;
           }
         });
         grid.innerHTML = html || '<div class="card"><h2>Belum ada produk yang kamu beli</h2><p class="sub">Produk yang sudah kamu beli akan tampil di sini lengkap dengan materinya. Lihat produk Ruang Mentor di Dashboard, lalu klik tombol Beli produk.</p></div>';
         if (dashGrid) dashGrid.innerHTML = dashHtml;
+        updateLessonStats();
+        renderContinueCard();
       }
       renderClasses();
       document.addEventListener("click", function (e) {
-        var b = e.target && e.target.closest ? e.target.closest("[data-goto]") : null;
+        if (!e.target || !e.target.closest) return;
+        var openBtn = e.target.closest("[data-open-class]");
+        if (openBtn) { openClass(openBtn.getAttribute("data-open-class")); return; }
+        var item = e.target.closest("[data-lesson-index]");
+        if (item) { gotoLesson(parseInt(item.getAttribute("data-lesson-index"), 10)); return; }
+        var nav = e.target.closest("[data-lesson-nav]");
+        if (nav && !nav.disabled) {
+          var act = nav.getAttribute("data-lesson-nav");
+          if (act === "prev") gotoLesson(currentLessonIndex - 1);
+          else if (act === "next") gotoLesson(currentLessonIndex + 1);
+          else if (act === "done") toggleLessonDone();
+          return;
+        }
+        var b = e.target.closest("[data-goto]");
         if (b && typeof showSection === "function") showSection(b.getAttribute("data-goto"));
       });
 
@@ -1310,11 +1597,11 @@
       /* ---------- Navigasi antar bagian ---------- */
       var navBtns = document.querySelectorAll("[data-nav]");
       function showSection(key) {
-        ["dashboard", "kelas", "profil"].forEach(function (k) {
+        ["dashboard", "kelas", "profil", "lesson"].forEach(function (k) {
           document.getElementById("sec-" + k).classList.toggle("show", k === key);
         });
         navBtns.forEach(function (b) {
-          b.classList.toggle("active", b.getAttribute("data-nav") === key);
+          b.classList.toggle("active", b.getAttribute("data-nav") === key || (key === "lesson" && b.getAttribute("data-nav") === "kelas"));
         });
         window.scrollTo({ top: 0 });
       }
@@ -1456,6 +1743,9 @@
             applyIdentity(data.name || user.displayName || "", user.email || "");
             if (data.wa) document.getElementById("inputWa").value = data.wa;
             ownedClasses = Array.isArray(data.ownedClasses) ? data.ownedClasses : [];
+            lessonProgress = (data.lessonProgress && typeof data.lessonProgress === "object") ? data.lessonProgress : {};
+            lastLesson = (data.lastLesson && typeof data.lastLesson === "object") ? data.lastLesson : {};
+            memberDisplayName = data.name || user.displayName || "";
             applyStats(data);
             renderClasses();
             done(data);
@@ -1463,6 +1753,8 @@
           .catch(function () {
             applyIdentity(user.displayName || "", user.email || "");
             ownedClasses = [];
+            lessonProgress = {};
+            lastLesson = {};
             applyStats({});
             renderClasses();
             done({});
