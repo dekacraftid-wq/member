@@ -1141,7 +1141,7 @@
             var items = (data && Array.isArray(data.products)) ? data.products : [];
             var list = [];
             items.forEach(function (item) {
-              if (!item || item.active === false) return; // produk nonaktif tidak ditampilkan
+              if (!item) return; // Worker hanya mengirim produk aktif + produk nonaktif milik member ini (akses pembeli lama tetap tampil)
               list.push(productCardShape(item.productId, {
                 name: item.name,
                 priceIdr: item.priceIdr,
