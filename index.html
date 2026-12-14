@@ -210,6 +210,10 @@
             }
             .access-link:hover{text-decoration:none;filter:brightness(.98)}
             .access-link svg{flex:0 0 auto}
+      .video-embed{display:flex;flex-direction:column;gap:8px}
+      .video-embed-title{font-weight:700;font-size:.92rem;line-height:1.45;color:var(--navy)}
+      .video-frame{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden}
+      .video-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
       .buy-msg{display:none;margin-top:12px;padding:11px 14px;border-radius:12px;font-size:.87rem;font-weight:600;line-height:1.55}
       .buy-msg.err{display:block;background:var(--red-soft);color:var(--red)}
       .pay-note{margin:18px 0 0;color:var(--muted);font-size:.86rem;font-weight:600;text-align:center}
@@ -1154,8 +1158,21 @@
           });
       }
 
+      // Ambil ID video dari URL YouTube: youtu.be/ID, youtube.com/watch?v=ID,
+      // youtube.com/embed/ID, dan youtube.com/shorts/ID.
+      function youtubeVideoId(url) {
+        var u = String(url || "").trim();
+        var m = u.match(/^https?:\/\/(?:www\.|m\.)?youtu\.be\/([A-Za-z0-9_-]+)/i)
+          || u.match(/^https?:\/\/(?:www\.|m\.|music\.)?youtube(?:-nocookie)?\.com\/(?:embed|shorts|live|v)\/([A-Za-z0-9_-]+)/i)
+          || u.match(/^https?:\/\/(?:www\.|m\.|music\.)?youtube(?:-nocookie)?\.com\/watch\?(?:[^#]*&)?v=([A-Za-z0-9_-]+)/i);
+        return m ? m[1] : "";
+      }
+
       // Produk yang sudah dimiliki: link akses tampil langsung di kartu
-      // (tiap link dari product.links, lengkap dengan labelnya).
+      // (tiap link dari product.links, lengkap dengan labelnya, urutannya
+      // sesuai dari server). Link YouTube diputar sebagai embed di dalam
+      // kartu; link lain tetap tombol yang membuka URL-nya. Kalau ID video
+      // tidak ketemu, link YouTube kembali jadi tombol seperti biasa.
       // Kalau admin belum mengisi link, tampilkan catatan email seperti sebelumnya.
       function ownedHtml(c) {
         var links = (Array.isArray(c.links) ? c.links : []).filter(function (l) {
@@ -1166,12 +1183,25 @@
         }
         var html = '<div class="access-links">';
         links.forEach(function (l) {
+          var type = String(l.type || "").trim().toLowerCase();
           var label = l.label
-            || (l.type === "youtube" ? "Tonton video kelas"
-              : l.type === "drive" ? "Buka file di Drive"
+            || (type === "youtube" ? "Tonton video kelas"
+              : type === "drive" ? "Buka file di Drive"
               : "Buka link akses");
-          html += '<a class="access-link" href="' + escHtml(l.url) + '" target="_blank" rel="noopener">'
-            + extLinkSvg + '<span>' + escHtml(label) + '</span></a>';
+          var videoId = type === "youtube" ? youtubeVideoId(l.url) : "";
+          if (videoId) {
+            html += '<div class="video-embed">'
+              + '<div class="video-embed-title">' + escHtml(label) + '</div>'
+              + '<div class="video-frame"><iframe src="https://www.youtube-nocookie.com/embed/'
+              + encodeURIComponent(videoId) + '?rel=0&amp;modestbranding=1"'
+              + ' title="' + escHtml(label) + '" loading="lazy" allowfullscreen'
+              + ' allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"'
+              + ' referrerpolicy="strict-origin-when-cross-origin"></iframe></div>'
+              + '</div>';
+          } else {
+            html += '<a class="access-link" href="' + escHtml(l.url) + '" target="_blank" rel="noopener">'
+              + extLinkSvg + '<span>' + escHtml(label) + '</span></a>';
+          }
         });
         return html + '</div>';
       }
