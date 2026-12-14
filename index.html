@@ -1444,7 +1444,7 @@
           + player
           + '<div class="lesson-nav">'
           + '<button class="btn-lesson" type="button" data-lesson-nav="prev"' + (currentLessonIndex === 0 ? " disabled" : "") + '>&lsaquo; Sebelumnya</button>'
-          + '<button class="btn-lesson' + (isDone ? " done" : "") + '" type="button" data-lesson-nav="done">'
+          + '<button class="btn-lesson' + (isDone ? " done" : "") + '" type="button" data-lesson-nav="done"' + (currentLessonIndex >= lessons.length - 1 ? "" : " disabled") + '>'
           + (isDone ? checkSvg + " Sudah selesai" : "Selesai") + "</button>"
           + '<button class="btn-lesson" type="button" data-lesson-nav="next"' + (currentLessonIndex >= lessons.length - 1 ? " disabled" : "") + '>Berikutnya &rsaquo;</button>'
           + "</div>"
@@ -1477,9 +1477,11 @@
         if (!c) return;
         var lesson = lessonsOf(c)[currentLessonIndex];
         if (!lesson) return;
+        var all = lessonsOf(c);
+        if (currentLessonIndex < all.length - 1) return;
         var done = doneLessonIds(c.id).slice();
         var i = done.indexOf(lesson.id);
-        if (i === -1) done.push(lesson.id); else done.splice(i, 1);
+        done = i === -1 ? all.map(function (l) { return l.id; }) : [];
         lessonProgress[c.id] = done;
         lastLesson[c.id] = lesson.id;
         saveLessonState();
