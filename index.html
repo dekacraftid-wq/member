@@ -1424,7 +1424,7 @@
             + escHtml(lesson.text).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>')
             + "</div>"
           : "";
-        var player = imageHtml ? imageHtml + textHtml : textHtml ? textHtml : videoId
+        var player = imageHtml ? imageHtml + textHtml : videoId
           ? '<div class="lesson-player"><iframe src="https://www.youtube-nocookie.com/embed/'
             + encodeURIComponent(videoId) + '?rel=0&amp;modestbranding=1" title="' + escHtml(lesson.title)
             + '" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"'
@@ -1434,12 +1434,15 @@
           : '<div class="lesson-info"><p class="sub">Video materi ini dibuka lewat link berikut.</p>'
             + '<a class="access-link" href="' + escHtml(lesson.url) + '" target="_blank" rel="noopener">'
             + extLinkSvg + "<span>Tonton materi</span></a></div>";
+        if (!videoId && !imageHtml && textHtml) player = textHtml;
+        if (videoId && textHtml) player += '<div style="margin-top:16px"><button type="button" class="lesson-copy-btn" style="background:#ff6b00;color:#fff;border:0;border-radius:999px;padding:10px 22px;font-weight:800;cursor:pointer;margin-bottom:10px">Salin tulisan</button>' + textHtml + "</div>";
         var fileHtml = "";
         if (lesson.fileUrl && /^https?:\/\//i.test(String(lesson.fileUrl))) {
           fileHtml = '<h3 style="margin:18px 0 8px;font-size:1rem;font-weight:800">File pendukung</h3>'
             + '<a class="access-link" href="' + escHtml(lesson.fileUrl) + '" target="_blank" rel="noopener">'
             + extLinkSvg + "<span>" + escHtml(lesson.fileLabel || "Unduh file pendukung") + "</span></a>";
         }
+        setTimeout(function(){var b=root.querySelector(".lesson-copy-btn");if(b)b.onclick=function(){var t=(lesson.text||"");if(navigator.clipboard)navigator.clipboard.writeText(t);b.textContent="Tersalin";setTimeout(function(){b.textContent="Salin tulisan";},2000);};},0);
         var listHtml = '<div class="lesson-list"><h2>Daftar materi</h2><p class="sub">'
           + st.doneCount + "/" + st.total + " selesai</p>";
         var lastChapter = null;
