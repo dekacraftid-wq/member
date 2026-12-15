@@ -1,0 +1,20 @@
+name: Deploy v15
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Move upload to index.html
+        run: |
+          if [ -f member-v15-upload.html ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git mv -f member-v15-upload.html index.html
+            git commit -m "Deploy member v15 tombol Buka Kelas selalu ada"
+            git push
+          fi
