@@ -229,7 +229,7 @@
       .lesson-head{background:linear-gradient(135deg,var(--navy),#24365E);color:#fff;border-radius:20px;padding:22px;margin-bottom:18px;display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap}
       .lesson-head h1{margin:6px 0 8px;font-size:1.45rem;font-weight:800;line-height:1.25}
       .lesson-head .meta{font-size:.88rem;font-weight:600;opacity:.9}
-      .lesson-back{background:none;border:0;color:#fff;font:inherit;font-weight:700;cursor:pointer;padding:0;font-size:.9rem}
+      .lesson-back{background:#fff;border:0;color:#14213d;font:inherit;font-weight:800;cursor:pointer;padding:.55rem 1.1rem;border-radius:999px;font-size:.92rem;display:inline-flex;align-items:center;gap:.45rem;box-shadow:0 4px 14px rgba(0,0,0,.25)} .lesson-back:hover{background:#ff7a1a;color:#fff}
       .lesson-progress{min-width:150px}
       .lesson-progress .pct{font-size:1.7rem;font-weight:800;line-height:1}
       .lesson-progress .lbl{font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.85;margin-bottom:6px}
@@ -1389,7 +1389,7 @@
         if (!root) return;
         root.innerHTML =
           '<div class="lesson-head"><div>'
-          + '<button class="lesson-back" type="button" data-goto="kelas">&larr; Produk Saya</button>'
+          + '<button class="lesson-back" type="button" data-goto="kelas">&larr; Kembali ke Produk Saya</button>'
           + "<h1>" + escHtml(c.name) + "</h1>"
           + (c.desc ? '<div class="meta">' + escHtml(c.desc) + "</div>" : "")
           + "</div></div>"
@@ -1467,7 +1467,7 @@
         listHtml += "</div>";
         root.innerHTML =
           '<div class="lesson-head"><div>'
-          + '<button class="lesson-back" type="button" data-goto="kelas">&larr; Produk Saya</button>'
+          + '<button class="lesson-back" type="button" data-goto="kelas">&larr; Kembali ke Produk Saya</button>'
           + "<h1>" + escHtml(c.name) + "</h1>"
           + '<div class="meta">' + st.total + " materi"
           + (st.totalMin ? " · " + escHtml(fmtDuration(st.totalMin)) : "")
