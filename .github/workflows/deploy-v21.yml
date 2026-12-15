@@ -1,0 +1,18 @@
+name: Deploy member v21
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git mv -f member-upload.html index.html
+          git rm .github/workflows/deploy-v21.yml
+          git commit -m "Deploy member v21"
+          git push
