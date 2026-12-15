@@ -1319,7 +1319,10 @@
           if (links.length) html += ownedHtml(c);
           return html;
         }
-        return ownedHtml(c);
+        // Produk tanpa materi (cuma link download) tetap ada tombol
+        // Buka Kelas biar tampilan rapi (keputusan pak haji 2026-12-15).
+        return '<button class="btn-buy btn-open-class" type="button" data-open-class="' + escHtml(c.id) + '">Buka Kelas</button>'
+          + ownedHtml(c);
       }
       function updateLessonStats() {
         var list = products && products.length ? products : CLASSES;
@@ -1369,7 +1372,13 @@
         var list = products && products.length ? products : CLASSES;
         var c = null;
         list.forEach(function (x) { if (x.id === productId) c = x; });
-        if (!c || ownedClasses.indexOf(c.id) === -1 || !lessonsOf(c).length) return;
+        if (!c || ownedClasses.indexOf(c.id) === -1) return;
+        if (!lessonsOf(c).length) {
+          currentLessonProductId = c.id;
+          renderProductLinksPage(c);
+          showSection("lesson");
+          return;
+        }
         currentLessonProductId = c.id;
         var lessons = lessonsOf(c);
         var idx = 0;
@@ -1377,6 +1386,20 @@
         currentLessonIndex = idx;
         renderLessonPage();
         showSection("lesson");
+      }
+      function renderProductLinksPage(c) {
+        var root = document.getElementById("lessonRoot");
+        if (!root) return;
+        root.innerHTML =
+          '<div class="lesson-head"><div>'
+          + '<button class="lesson-back" type="button" data-goto="kelas">&larr; Produk Saya</button>'
+          + "<h1>" + escHtml(c.name) + "</h1>"
+          + (c.desc ? '<div class="meta">' + escHtml(c.desc) + "</div>" : "")
+          + "</div></div>"
+          + '<div class="card" style="max-width:760px"><h2>Isi produk ini</h2>'
+          + '<p class="sub">Semua akses produk ini ada di bawah, tinggal klik.</p>'
+          + ownedHtml(c)
+          + "</div>";
       }
       function renderLessonPage() {
         var root = document.getElementById("lessonRoot");
