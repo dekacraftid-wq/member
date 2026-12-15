@@ -1177,7 +1177,7 @@
           cat: extra ? extra.cat : "",
           desc: extra ? extra.desc : "",
           price: formatRp(d.priceIdr),
-          priceOld: (d.oldPriceIdr && d.oldPriceIdr > d.priceIdr) ? formatRp(d.oldPriceIdr) : (extra ? extra.priceOld : ""),
+          priceOld: (d.oldPriceIdr && d.oldPriceIdr > d.priceIdr) ? formatRp(d.oldPriceIdr) : "",
           priceNote: extra ? extra.priceNote : "",
           icon: extra ? extra.icon : GENERIC_ICON,
           links: Array.isArray(d.links) ? d.links : [],
@@ -1283,7 +1283,7 @@
       /* ---------- LMS multi-materi ---------- */
       function lessonsOf(c) {
         return (c && Array.isArray(c.lessons) ? c.lessons : []).filter(function (l) {
-          return l && l.title && l.url && /^https?:\/\//i.test(String(l.url));
+          return l && l.title && ((l.url && /^https?:\/\//i.test(String(l.url))) || l.text);
         });
       }
       function doneLessonIds(productId) {
