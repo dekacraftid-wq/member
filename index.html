@@ -1750,7 +1750,7 @@
             var data = snap.exists ? snap.data() : {};
             applyIdentity(data.name || user.displayName || "", user.email || "");
             if (data.wa) document.getElementById("inputWa").value = data.wa;
-            ownedClasses = Array.isArray(data.ownedClasses) ? data.ownedClasses : [];
+            if (!window.__rmAdminPreview) ownedClasses = Array.isArray(data.ownedClasses) ? data.ownedClasses : [];
             lessonProgress = (data.lessonProgress && typeof data.lessonProgress === "object") ? data.lessonProgress : {};
             lastLesson = (data.lastLesson && typeof data.lastLesson === "object") ? data.lastLesson : {};
             memberDisplayName = data.name || user.displayName || "";
@@ -1760,7 +1760,7 @@
           })
           .catch(function () {
             applyIdentity(user.displayName || "", user.email || "");
-            ownedClasses = [];
+            if (!window.__rmAdminPreview) ownedClasses = [];
             lessonProgress = {};
             lastLesson = {};
             applyStats({});
