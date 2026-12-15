@@ -1,0 +1,19 @@
+name: Deploy member v18
+on:
+  push:
+    paths:
+      - ".github/workflows/deploy-v18.yml"
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Move upload to index.html
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git mv -f member-v18-upload.html index.html
+          git commit -m "Deploy member v18"
+          git push
