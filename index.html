@@ -1315,14 +1315,11 @@
           html += '<div class="progress-line"><span>' + st.doneCount + "/" + st.total + ' materi selesai</span>'
             + '<span class="progress-bar"><i style="width:' + st.pct + '%"></i></span><span>' + st.pct + '%</span></div>'
             + '<button class="btn-buy btn-open-class" type="button" data-open-class="' + escHtml(c.id) + '">Buka Kelas</button>';
-          var links = (Array.isArray(c.links) ? c.links : []).filter(function (l) { return l && l.url; });
-          if (links.length) html += ownedHtml(c);
           return html;
         }
         // Produk tanpa materi (cuma link download) tetap ada tombol
         // Buka Kelas biar tampilan rapi (keputusan pak haji 2026-12-15).
-        return '<button class="btn-buy btn-open-class" type="button" data-open-class="' + escHtml(c.id) + '">Buka Kelas</button>'
-          + ownedHtml(c);
+        return '<button class="btn-buy btn-open-class" type="button" data-open-class="' + escHtml(c.id) + '">Buka Kelas</button>';
       }
       function updateLessonStats() {
         var list = products && products.length ? products : CLASSES;
@@ -1482,6 +1479,9 @@
           + (lesson.durationMin ? '<span class="lesson-badge gray">' + escHtml(fmtDuration(lesson.durationMin)) + "</span>" : "")
           + "</div><h2>" + escHtml(lesson.title) + "</h2>"
           + fileHtml
+          + (((c.links || []).filter(function (l) { return l && l.url; }).length)
+              ? '<h3 style="margin:18px 0 8px;font-size:1rem;font-weight:800">Link akses produk</h3>' + ownedHtml(c)
+              : "")
           + "</div></div>"
           + listHtml
           + "</div>";
