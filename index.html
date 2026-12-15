@@ -1283,7 +1283,7 @@
       /* ---------- LMS multi-materi ---------- */
       function lessonsOf(c) {
         return (c && Array.isArray(c.lessons) ? c.lessons : []).filter(function (l) {
-          return l && l.title && ((l.url && /^https?:\/\//i.test(String(l.url))) || l.text);
+          return l && l.title && ((l.url && /^https?:\/\//i.test(String(l.url))) || l.text || l.imageUrl);
         });
       }
       function doneLessonIds(productId) {
@@ -1416,12 +1416,15 @@
         var who = memberDisplayName || ((typeof currentUser !== "undefined" && currentUser && currentUser.displayName) || "");
         var em = (typeof currentUser !== "undefined" && currentUser && currentUser.email) || "";
         var watermark = (who ? who + " · " : "") + em;
+        var imageHtml = lesson.imageUrl
+          ? '<div class="lesson-info"><img src="' + escHtml(lesson.imageUrl) + '" alt="' + escHtml(lesson.title) + '" style="width:100%;border-radius:14px;display:block" /></div>'
+          : "";
         var textHtml = lesson.text
           ? '<div class="lesson-info" style="white-space:pre-line;line-height:1.7">'
             + escHtml(lesson.text).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>')
             + "</div>"
           : "";
-        var player = textHtml ? textHtml : videoId
+        var player = imageHtml ? imageHtml + textHtml : textHtml ? textHtml : videoId
           ? '<div class="lesson-player"><iframe src="https://www.youtube-nocookie.com/embed/'
             + encodeURIComponent(videoId) + '?rel=0&amp;modestbranding=1" title="' + escHtml(lesson.title)
             + '" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"'
