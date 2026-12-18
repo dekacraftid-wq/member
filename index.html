@@ -1653,11 +1653,13 @@
 
       /* ---------- Kembalian dari pembayaran Doku ---------- */
       var paymentStatus = null;
+      var paymentInvoice = null;
       (function () {
         var params = new URLSearchParams(window.location.search);
         var p = params.get("payment");
         if (p !== "success" && p !== "cancelled") return;
         paymentStatus = p;
+        paymentInvoice = params.get("invoice");
         var banner = document.getElementById("payBanner");
         if (p === "success") {
           banner.className = "pay-banner ok";
@@ -1669,6 +1671,7 @@
         showSection("kelas");
         // Bersihkan parameter dari URL supaya pesannya tidak muncul lagi saat halaman dimuat ulang.
         params.delete("payment");
+        params.delete("invoice");
         var qs = params.toString();
         var clean = window.location.pathname + (qs ? "?" + qs : "") + window.location.hash;
         if (window.history && window.history.replaceState) {
@@ -1864,9 +1867,26 @@
             currentUser = user;
             if (suppressRedirect) return;
             routeAfterAuth(user);
-            if (paymentStatus === "success") {
-              // Webhook Doku bisa saja baru menulis akses sesaat setelah member kembali;
-              // muat ulang data user sekali lagi beberapa detik kemudian.
+            if (paymentStatus === "success" && paymentInvoice) {
+              // Webhook Doku bisa tidak terkirim (pernah kejadian di VA):
+              // minta Worker cek status langsung ke Doku, lalu muat ulang
+              // data user + produk supaya akses yang baru kebuka tampil.
+              var inv = paymentInvoice;
+              paymentInvoice = null;
+              user.getIdToken()
+                .then(function (idToken) {
+                  return fetch(WORKER_URL + "/check-payment", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ idToken: idToken, invoice: inv })
+                  });
+                })
+                .then(function () { if (currentUser) { loadUserDoc(currentUser); loadProducts(); } })
+                .catch(function () {
+                  setTimeout(function () { if (currentUser) loadUserDoc(currentUser); }, 3000);
+                });
+            } else if (paymentStatus === "success") {
+              // Tanpa invoice: perilaku lama, muat ulang data user sekali lagi.
               setTimeout(function () { if (currentUser) loadUserDoc(currentUser); }, 3000);
             }
           });
