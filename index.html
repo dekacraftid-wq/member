@@ -1630,7 +1630,7 @@
           });
       }
 
-      document.getElementById("classGrid").addEventListener("click", function (ev) {
+      document.addEventListener("click", function (ev) {
         var btn = ev.target.closest ? ev.target.closest("[data-buy]") : null;
         if (!btn || btn.disabled) return;
         buyClass(btn.getAttribute("data-buy"), btn);
