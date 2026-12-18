@@ -1150,6 +1150,32 @@
       var GENERIC_ICON = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FF6B00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>';
       var extLinkSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="21" y1="3" x2="10" y2="14"/></svg>';
       var products = null; // null = pakai CLASSES sebagai cadangan
+      var couponByProduct = {}; // productId -> kupon promo aktif terbaik
+
+      function bestCoupon(coupons) {
+        var best = null;
+        (Array.isArray(coupons) ? coupons : []).forEach(function (c) {
+          if (!c || !c.code) return;
+          if (c.remaining !== null && c.remaining !== undefined && Number(c.remaining) <= 0) return;
+          if (!best || Number(c.discount || 0) > Number(best.discount || 0)) best = c;
+        });
+        return best;
+      }
+      function fetchBestCoupon(productId) {
+        return fetch(WORKER_URL + "/coupon/for-product?productId=" + encodeURIComponent(productId))
+          .then(function (res) {
+            if (!res.ok) throw new Error("Promo belum bisa dicek. Coba lagi ya.");
+            return res.json();
+          })
+          .then(function (data) { return bestCoupon(data && data.coupons); });
+      }
+      function loadCoupons(list) {
+        (list || []).filter(function (c) { return c.active !== false; }).forEach(function (c) {
+          fetchBestCoupon(c.id).then(function (coupon) {
+            if (coupon) { couponByProduct[c.id] = coupon; renderClasses(); }
+          }).catch(function () { /* kartu tetap tampil harga katalog */ });
+        });
+      }
 
       function formatRp(n) {
         var v = Number(n);
@@ -1177,6 +1203,7 @@
           cat: extra ? extra.cat : "",
           desc: extra ? extra.desc : "",
           price: formatRp(d.priceIdr),
+          priceIdr: Number(d.priceIdr) || 0,
           priceOld: (d.oldPriceIdr && d.oldPriceIdr > d.priceIdr) ? formatRp(d.oldPriceIdr) : "",
           priceNote: extra ? extra.priceNote : "",
           icon: extra ? extra.icon : GENERIC_ICON,
@@ -1223,6 +1250,7 @@
                 ownedClasses = list.map(function (c) { return c.id; });
               }
               renderClasses();
+              loadCoupons(list);
             }
           })
           .catch(function () {
@@ -1537,6 +1565,20 @@
         var dashHtml = "";
         list.forEach(function (c) {
           var owned = ownedClasses.indexOf(c.id) !== -1;
+          var coupon = !owned ? couponByProduct[c.id] : null;
+          var basePrice = Number(c.priceIdr) || 0;
+          var promoPrice = coupon && basePrice > Number(coupon.discount || 0)
+            ? basePrice - Number(coupon.discount || 0) : 0;
+          var priceHtml = promoPrice
+            ? '<span class="price">' + formatRp(promoPrice) + '</span>'
+              + '<span class="price-old">' + formatRp(basePrice) + '</span>'
+              + '<span class="price-note">kupon ' + escHtml(coupon.code) + ' otomatis terpakai'
+              + (coupon.remaining !== null && coupon.remaining !== undefined
+                  ? ', sisa ' + escHtml(coupon.remaining) + ' kuota' : '')
+              + '</span>'
+            : '<span class="price">' + escHtml(c.price || formatRp(c.priceIdr)) + '</span>'
+              + (c.priceOld ? '<span class="price-old">' + escHtml(c.priceOld) + '</span>' : '')
+              + (c.priceNote ? '<span class="price-note">' + escHtml(c.priceNote) + '</span>' : '');
           var card = '<article class="class-card">'
             + '<div class="class-top"><div class="class-icon">' + c.icon + '</div>'
             + (owned
@@ -1546,10 +1588,7 @@
             + (c.cat ? '<div class="class-cat">' + escHtml(c.cat) + '</div>' : '')
             + '<h3>' + escHtml(c.name) + '</h3>'
             + (c.desc ? '<p class="desc">' + escHtml(c.desc) + '</p>' : '')
-            + '<div class="price-row"><span class="price">' + escHtml(c.price || formatRp(c.priceIdr)) + '</span>'
-            + (c.priceOld ? '<span class="price-old">' + escHtml(c.priceOld) + '</span>' : '')
-            + (c.priceNote ? '<span class="price-note">' + escHtml(c.priceNote) + '</span>' : '')
-            + '</div>'
+            + '<div class="price-row">' + priceHtml + '</div>'
             + (owned
                 ? ownedCardHtml(c)
                 : '<button class="btn-buy" type="button" data-buy="' + c.id + '">Beli produk</button>'
@@ -1602,12 +1641,17 @@
         var originalText = btn.textContent;
         btn.disabled = true;
         btn.textContent = "Memproses…";
-        currentUser.getIdToken()
-          .then(function (idToken) {
+        Promise.all([currentUser.getIdToken(), fetchBestCoupon(productId)])
+          .then(function (pair) {
+            var idToken = pair[0];
+            var coupon = pair[1];
+            if (coupon) couponByProduct[productId] = coupon;
+            var payload = { idToken: idToken, productId: productId };
+            if (coupon) payload.couponCode = coupon.code;
             return fetch(WORKER_URL + "/create-payment", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ idToken: idToken, productId: productId })
+              body: JSON.stringify(payload)
             });
           })
           .then(function (res) {
