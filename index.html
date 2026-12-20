@@ -1292,7 +1292,7 @@
           if (videoId) {
             html += '<div class="video-embed">'
               + '<div class="video-embed-title">' + escHtml(label) + '</div>'
-              + '<div class="video-frame"><iframe src="https://www.youtube-nocookie.com/embed/'
+              + '<div class="video-frame"><iframe src="https://www.youtube.com/embed/'
               + encodeURIComponent(videoId) + '?rel=0&amp;modestbranding=1"'
               + ' title="' + escHtml(label) + '" loading="lazy" allowfullscreen'
               + ' allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"'
@@ -1453,7 +1453,7 @@
             + "</div>"
           : "";
         var player = imageHtml ? imageHtml + textHtml : videoId
-          ? '<div class="lesson-player"><iframe src="https://www.youtube-nocookie.com/embed/'
+          ? '<div class="lesson-player"><iframe src="https://www.youtube.com/embed/'
             + encodeURIComponent(videoId) + '?rel=0&amp;modestbranding=1" title="' + escHtml(lesson.title)
             + '" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"'
             + ' referrerpolicy="strict-origin-when-cross-origin"></iframe>'
