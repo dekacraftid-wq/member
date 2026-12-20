@@ -1768,7 +1768,7 @@
           var hist = (d.sales || []).map(function (x) {
             return '<div style="display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid #eee;flex-wrap:wrap">'
               + '<span>' + affEsc(x.productId) + ' · ' + affRp(x.amount) + '<br><small>' + affEsc(x.invoice) + '</small></span>'
-              + '<span style="text-align:right"><b>' + affRp(x.commission) + '</b><br><small>' + (x.commissionPaidAt ? "Sudah dibayar" : "Belum dibayar") + '</small></span></div>';
+              + '<span style="text-align:right"><b>' + affRp(x.commission) + '</b><br><small>' + (x.commissionPaidAt ? "Sudah dibayar" : "Belum dibayar") + (x.commissionProof ? ' · <a href="' + x.commissionProof + '" target="_blank" rel="noopener">Lihat bukti bayar</a>' : "") + '</small></span></div>';
           }).join("");
           document.getElementById("affHistory").innerHTML = hist || '<p class="sub">Belum ada penjualan dari link kamu. Yuk bagikan link-nya.</p>';
           if (d.payout) {
