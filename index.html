@@ -1461,7 +1461,9 @@
             + escHtml(lesson.text).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>')
             + "</div>"
           : "";
-        var player = imageHtml ? imageHtml + textHtml : driveId
+        var embedSrc = driveId ? "https://drive.google.com/file/d/" + encodeURIComponent(driveId) + "/preview" : videoId ? "https://www.youtube.com/embed/" + encodeURIComponent(videoId) + "?rel=0&modestbranding=1&autoplay=1" : "";
+        var player = (imageHtml && embedSrc) ? '<div class="lesson-player" style="position:relative;cursor:pointer" data-poster-play="' + escHtml(embedSrc) + '"><img src="' + escHtml(lesson.imageUrl) + '" alt="' + escHtml(lesson.title) + '" style="width:100%;height:100%;object-fit:cover;display:block" /><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center"><span style="width:72px;height:72px;border-radius:50%;background:rgba(255,107,0,.95);display:flex;align-items:center;justify-content:center"><svg width="28" height="28" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span></div></div>' + (textHtml ? '<div style="margin-top:16px"><button type="button" class="lesson-copy-btn" style="background:#ff6b00;color:#fff;border:0;border-radius:999px;padding:10px 22px;font-weight:800;cursor:pointer;margin-bottom:10px">Salin tulisan</button>' + textHtml + "</div>" : "")
+          : imageHtml ? imageHtml + textHtml : driveId
           ? '<div class="lesson-player"><iframe src="https://drive.google.com/file/d/' + encodeURIComponent(driveId) + '/preview" title="' + escHtml(lesson.title) + '" allowfullscreen allow="autoplay"></iframe>'
             + (watermark ? '<div class="lesson-watermark">' + escHtml(watermark) + "</div>" : "") + "</div>"
           : videoId
@@ -1475,14 +1477,14 @@
             + '<a class="access-link" href="' + escHtml(lesson.url) + '" target="_blank" rel="noopener">'
             + extLinkSvg + "<span>Tonton materi</span></a></div>";
         if (!videoId && !driveId && !imageHtml && textHtml) player = textHtml;
-        if ((videoId || driveId) && textHtml) player += '<div style="margin-top:16px"><button type="button" class="lesson-copy-btn" style="background:#ff6b00;color:#fff;border:0;border-radius:999px;padding:10px 22px;font-weight:800;cursor:pointer;margin-bottom:10px">Salin tulisan</button>' + textHtml + "</div>";
+        if ((videoId || driveId) && textHtml && !imageHtml) player += '<div style="margin-top:16px"><button type="button" class="lesson-copy-btn" style="background:#ff6b00;color:#fff;border:0;border-radius:999px;padding:10px 22px;font-weight:800;cursor:pointer;margin-bottom:10px">Salin tulisan</button>' + textHtml + "</div>";
         var fileHtml = "";
         if (lesson.fileUrl && /^https?:\/\//i.test(String(lesson.fileUrl))) {
           fileHtml = '<h3 style="margin:18px 0 8px;font-size:1rem;font-weight:800">File pendukung</h3>'
             + '<a class="access-link" href="' + escHtml(lesson.fileUrl) + '" target="_blank" rel="noopener">'
             + extLinkSvg + "<span>" + escHtml(lesson.fileLabel || "Unduh file pendukung") + "</span></a>";
         }
-        setTimeout(function(){var b=root.querySelector(".lesson-copy-btn");if(b)b.onclick=function(){var t=(lesson.text||"");if(navigator.clipboard)navigator.clipboard.writeText(t);b.textContent="Tersalin";setTimeout(function(){b.textContent="Salin tulisan";},2000);};},0);
+        setTimeout(function(){var pp=root.querySelector("[data-poster-play]");if(pp)pp.onclick=function(){pp.innerHTML='<iframe src="'+pp.getAttribute("data-poster-play")+'" allowfullscreen allow="autoplay; encrypted-media; picture-in-picture" style="width:100%;height:100%;border:0"></iframe>';};var b=root.querySelector(".lesson-copy-btn");if(b)b.onclick=function(){var t=(lesson.text||"");if(navigator.clipboard)navigator.clipboard.writeText(t);b.textContent="Tersalin";setTimeout(function(){b.textContent="Salin tulisan";},2000);};},0);
         var listHtml = '<div class="lesson-list"><h2>Daftar materi</h2><p class="sub">'
           + st.doneCount + "/" + st.total + " selesai</p>";
         var lastChapter = null;
