@@ -1815,6 +1815,7 @@
           b.classList.toggle("active", b.getAttribute("data-nav") === key || (key === "lesson" && b.getAttribute("data-nav") === "kelas"));
         });
         window.scrollTo({ top: 0 });
+        if (key === "affiliate") loadAffiliate();
       }
       navBtns.forEach(function (b) {
         b.addEventListener("click", function () { showSection(b.getAttribute("data-nav")); });
