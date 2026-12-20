@@ -1,0 +1,16 @@
+name: Deploy member YouTube embed
+"on": workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Replace index.html
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git mv -f member-upload.html index.html
+          git commit -m "Deploy member YouTube embed as index.html"
+          git push
