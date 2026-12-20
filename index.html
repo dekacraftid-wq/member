@@ -1267,6 +1267,12 @@
           || u.match(/^https?:\/\/(?:www\.|m\.|music\.)?youtube(?:-nocookie)?\.com\/watch\?(?:[^#]*&)?v=([A-Za-z0-9_-]+)/i);
         return m ? m[1] : "";
       }
+      function driveFileId(url) {
+        var u = String(url || "").trim();
+        var m = u.match(/^https?:\/\/drive\.google\.com\/file\/d\/([A-Za-z0-9_-]+)/i)
+          || u.match(/^https?:\/\/drive\.google\.com\/open\?[^#]*id=([A-Za-z0-9_-]+)/i);
+        return m ? m[1] : "";
+      }
 
       // Produk yang sudah dimiliki: link akses tampil langsung di kartu
       // (tiap link dari product.links, lengkap dengan labelnya, urutannya
@@ -1288,7 +1294,7 @@
             || (type === "youtube" ? "Tonton video kelas"
               : type === "drive" ? "Buka file di Drive"
               : "Buka link akses");
-          var videoId = type === "youtube" ? youtubeVideoId(l.url) : "";
+          var videoId = type === "youtube" ? youtubeVideoId(l.url) : ""; var driveId = driveFileId(l.url);
           if (videoId) {
             html += '<div class="video-embed">'
               + '<div class="video-embed-title">' + escHtml(label) + '</div>'
@@ -1298,6 +1304,9 @@
               + ' allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"'
               + ' referrerpolicy="strict-origin-when-cross-origin"></iframe></div>'
               + '</div>';
+          } else if (driveId) {
+            html += '<div class="video-embed"><div class="video-embed-title">' + escHtml(label) + '</div>'
+              + '<div class="video-frame"><iframe src="https://drive.google.com/file/d/' + encodeURIComponent(driveId) + '/preview" title="' + escHtml(label) + '" loading="lazy" allowfullscreen allow="autoplay"></iframe></div></div>';
           } else {
             html += '<a class="access-link" href="' + escHtml(l.url) + '" target="_blank" rel="noopener">'
               + extLinkSvg + '<span>' + escHtml(label) + '</span></a>';
@@ -1440,7 +1449,7 @@
         var lesson = lessons[currentLessonIndex];
         var done = doneLessonIds(c.id);
         var isDone = done.indexOf(lesson.id) !== -1;
-        var videoId = youtubeVideoId(lesson.url);
+        var videoId = youtubeVideoId(lesson.url); var driveId = driveFileId(lesson.url);
         var who = memberDisplayName || ((typeof currentUser !== "undefined" && currentUser && currentUser.displayName) || "");
         var em = (typeof currentUser !== "undefined" && currentUser && currentUser.email) || "";
         var watermark = (who ? who + " · " : "") + em;
@@ -1452,7 +1461,10 @@
             + escHtml(lesson.text).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>')
             + "</div>"
           : "";
-        var player = imageHtml ? imageHtml + textHtml : videoId
+        var player = imageHtml ? imageHtml + textHtml : driveId
+          ? '<div class="lesson-player"><iframe src="https://drive.google.com/file/d/' + encodeURIComponent(driveId) + '/preview" title="' + escHtml(lesson.title) + '" allowfullscreen allow="autoplay"></iframe>'
+            + (watermark ? '<div class="lesson-watermark">' + escHtml(watermark) + "</div>" : "") + "</div>"
+          : videoId
           ? '<div class="lesson-player"><iframe src="https://www.youtube.com/embed/'
             + encodeURIComponent(videoId) + '?rel=0&amp;modestbranding=1" title="' + escHtml(lesson.title)
             + '" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"'
@@ -1462,8 +1474,8 @@
           : '<div class="lesson-info"><p class="sub">Video materi ini dibuka lewat link berikut.</p>'
             + '<a class="access-link" href="' + escHtml(lesson.url) + '" target="_blank" rel="noopener">'
             + extLinkSvg + "<span>Tonton materi</span></a></div>";
-        if (!videoId && !imageHtml && textHtml) player = textHtml;
-        if (videoId && textHtml) player += '<div style="margin-top:16px"><button type="button" class="lesson-copy-btn" style="background:#ff6b00;color:#fff;border:0;border-radius:999px;padding:10px 22px;font-weight:800;cursor:pointer;margin-bottom:10px">Salin tulisan</button>' + textHtml + "</div>";
+        if (!videoId && !driveId && !imageHtml && textHtml) player = textHtml;
+        if ((videoId || driveId) && textHtml) player += '<div style="margin-top:16px"><button type="button" class="lesson-copy-btn" style="background:#ff6b00;color:#fff;border:0;border-radius:999px;padding:10px 22px;font-weight:800;cursor:pointer;margin-bottom:10px">Salin tulisan</button>' + textHtml + "</div>";
         var fileHtml = "";
         if (lesson.fileUrl && /^https?:\/\//i.test(String(lesson.fileUrl))) {
           fileHtml = '<h3 style="margin:18px 0 8px;font-size:1rem;font-weight:800">File pendukung</h3>'
