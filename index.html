@@ -936,6 +936,10 @@
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3D4B6B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
             Produk Saya
           </button>
+          <button class="nav-btn" type="button" data-nav="affiliate">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3D4B6B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>
+            Affiliate
+          </button>
           <button class="nav-btn" type="button" data-nav="profil">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3D4B6B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
             Profil
@@ -1054,6 +1058,41 @@
           <!-- ============ HALAMAN KELAS (LMS) ============ -->
           <section class="section" id="sec-lesson">
             <div id="lessonRoot"></div>
+          </section>
+
+          <!-- ============ AFFILIATE ============ -->
+          <section class="section" id="sec-affiliate">
+            <div class="page-head">
+              <h1>Affiliate Ruang Mentor</h1>
+              <p>Bagikan link kamu, dapat komisi 25% dari harga yang dibayar pembeli. Cookie-nya nempel terus, jadi pembeli yang klik link kamu lalu beli kapan pun tetap tercatat buat kamu. Beli pakai link sendiri tidak dapat komisi.</p>
+            </div>
+            <div class="card" style="margin-top:0">
+              <h2>Kode affiliate kamu</h2>
+              <p class="sub" id="affCode" style="font-size:1.3rem;font-weight:800;color:#FF6B00">Memuat…</p>
+              <div id="affLinks"></div>
+              <div class="msg" id="affMsg" role="status"></div>
+            </div>
+            <div class="stats" style="margin-top:18px">
+              <div class="stat"><div class="s-num" id="affClicks">0</div><div class="s-label">Klik link</div></div>
+              <div class="stat"><div class="s-num" id="affSales">0</div><div class="s-label">Penjualan</div></div>
+              <div class="stat"><div class="s-num" id="affUnpaid">Rp0</div><div class="s-label">Komisi belum dibayar</div></div>
+              <div class="stat"><div class="s-num" id="affPaid">Rp0</div><div class="s-label">Komisi sudah dibayar</div></div>
+            </div>
+            <div class="card">
+              <h2>Riwayat komisi</h2>
+              <div id="affHistory"><p class="sub">Memuat…</p></div>
+            </div>
+            <div class="card form-card">
+              <h2>Info pencairan komisi</h2>
+              <p class="sub">Isi rekening bank atau e-wallet kamu. Komisi dicairkan manual oleh admin ke nomor ini.</p>
+              <form id="affPayoutForm" novalidate>
+                <div class="field"><label for="affPayMethod">Bank / e-wallet</label><input type="text" id="affPayMethod" placeholder="Contoh: BCA / DANA / OVO" /></div>
+                <div class="field"><label for="affPayNumber">Nomor rekening / e-wallet</label><input type="text" id="affPayNumber" inputmode="numeric" placeholder="Contoh: 1234567890" /></div>
+                <div class="field"><label for="affPayName">Nama pemilik</label><input type="text" id="affPayName" placeholder="Nama sesuai rekening" /></div>
+                <button class="btn-save" type="submit">Simpan info pencairan</button>
+                <div class="msg" id="affPayoutMsg" role="status"></div>
+              </form>
+            </div>
           </section>
 
           <!-- ============ PROFIL ============ -->
@@ -1551,6 +1590,7 @@
         saveLessonState();
         renderLessonPage();
         window.scrollTo({ top: 0 });
+        if (key === "affiliate") loadAffiliate();
       }
       function toggleLessonDone() {
         var list = products && products.length ? products : CLASSES;
@@ -1661,6 +1701,10 @@
             var coupon = pair[1];
             if (coupon) couponByProduct[productId] = coupon;
             var payload = { idToken: idToken, productId: productId };
+            var refMatch = document.cookie.match(/(?:^|; )rm_ref=([^;]*)/);
+            var refCode = refMatch ? decodeURIComponent(refMatch[1]) : "";
+            if (!refCode) { try { refCode = localStorage.getItem("rm_ref") || ""; } catch (e) {} }
+            if (refCode) payload.ref = refCode;
             if (coupon) payload.couponCode = coupon.code;
             return fetch(WORKER_URL + "/create-payment", {
               method: "POST",
@@ -1694,10 +1738,77 @@
         buyClass(btn.getAttribute("data-buy"), btn);
       });
 
+
+      /* ---------- Affiliate ---------- */
+      function affRp(n) { return "Rp" + (Number(n) || 0).toLocaleString("id-ID"); }
+      function affEsc(v) { return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+      function loadAffiliate() {
+        if (!currentUser) return;
+        currentUser.getIdToken().then(function (token) {
+          return fetch(WORKER_URL + "/affiliate/me", { headers: { "Authorization": "Bearer " + token } });
+        }).then(function (res) { return res.json(); }).then(function (d) {
+          if (!d || !d.code) throw new Error((d && d.error) || "Gagal memuat affiliate");
+          document.getElementById("affCode").textContent = d.code;
+          document.getElementById("affClicks").textContent = d.clicks || 0;
+          document.getElementById("affSales").textContent = d.salesCount || 0;
+          document.getElementById("affUnpaid").textContent = affRp(d.commissionUnpaid);
+          document.getElementById("affPaid").textContent = affRp(d.commissionPaid);
+          var links = (d.products || []).map(function (prod) {
+            return '<div class="field"><label>' + affEsc(prod.name) + '</label>'
+              + '<div style="display:flex;gap:8px;flex-wrap:wrap"><input type="text" readonly value="' + affEsc(prod.url) + '" style="flex:1;min-width:220px" />'
+              + '<button type="button" class="btn-save" data-copy-aff="' + affEsc(prod.url) + '" style="width:auto">Salin link</button></div></div>';
+          }).join("");
+          document.getElementById("affLinks").innerHTML = links || '<p class="sub">Belum ada produk yang affiliate-nya dibuka.</p>';
+          document.querySelectorAll("[data-copy-aff]").forEach(function (b) {
+            b.addEventListener("click", function () {
+              if (navigator.clipboard) navigator.clipboard.writeText(b.getAttribute("data-copy-aff"));
+              b.textContent = "Tersalin"; setTimeout(function () { b.textContent = "Salin link"; }, 2000);
+            });
+          });
+          var hist = (d.sales || []).map(function (x) {
+            return '<div style="display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid #eee;flex-wrap:wrap">'
+              + '<span>' + affEsc(x.productId) + ' · ' + affRp(x.amount) + '<br><small>' + affEsc(x.invoice) + '</small></span>'
+              + '<span style="text-align:right"><b>' + affRp(x.commission) + '</b><br><small>' + (x.commissionPaidAt ? "Sudah dibayar" : "Belum dibayar") + '</small></span></div>';
+          }).join("");
+          document.getElementById("affHistory").innerHTML = hist || '<p class="sub">Belum ada penjualan dari link kamu. Yuk bagikan link-nya.</p>';
+          if (d.payout) {
+            document.getElementById("affPayMethod").value = d.payout.method || "";
+            document.getElementById("affPayNumber").value = d.payout.number || "";
+            document.getElementById("affPayName").value = d.payout.name || "";
+          }
+        }).catch(function (err) {
+          document.getElementById("affCode").textContent = "Gagal memuat";
+          var m = document.getElementById("affMsg"); m.className = "msg show err"; m.textContent = err.message || "Gagal memuat data affiliate.";
+        });
+      }
+      document.getElementById("affPayoutForm").addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        if (!currentUser) return;
+        var body = {
+          method: document.getElementById("affPayMethod").value.trim(),
+          number: document.getElementById("affPayNumber").value.trim(),
+          name: document.getElementById("affPayName").value.trim()
+        };
+        currentUser.getIdToken().then(function (token) {
+          return fetch(WORKER_URL + "/affiliate/payout-info", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
+            body: JSON.stringify(body)
+          });
+        }).then(function (res) { return res.json().then(function (d) { return { ok: res.ok, d: d }; }); })
+        .then(function (r) {
+          var m = document.getElementById("affPayoutMsg");
+          m.className = "msg show " + (r.ok ? "ok" : "err");
+          m.textContent = r.ok ? "Info pencairan tersimpan." : ((r.d && r.d.error) || "Gagal menyimpan.");
+        }).catch(function () {
+          var m = document.getElementById("affPayoutMsg"); m.className = "msg show err"; m.textContent = "Gagal menyimpan, coba lagi ya.";
+        });
+      });
+
       /* ---------- Navigasi antar bagian ---------- */
       var navBtns = document.querySelectorAll("[data-nav]");
       function showSection(key) {
-        ["dashboard", "kelas", "profil", "lesson"].forEach(function (k) {
+        ["dashboard", "kelas", "affiliate", "profil", "lesson"].forEach(function (k) {
           document.getElementById("sec-" + k).classList.toggle("show", k === key);
         });
         navBtns.forEach(function (b) {
