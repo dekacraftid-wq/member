@@ -1501,6 +1501,7 @@
             + "</div>"
           : "";
         var embedSrc = driveId ? "https://drive.google.com/file/d/" + encodeURIComponent(driveId) + "/preview" : videoId ? "https://www.youtube.com/embed/" + encodeURIComponent(videoId) + "?rel=0&modestbranding=1&autoplay=1" : "";
+        var driveFallback = driveId ? '<div style="margin-top:10px"><a class="access-link" href="https://drive.google.com/file/d/' + encodeURIComponent(driveId) + '/view" target="_blank" rel="noopener"><span>Video hitam / tidak jalan? Buka rekaman di Google Drive</span></a></div>' : "";
         var player = (imageHtml && embedSrc) ? '<div class="lesson-player" style="position:relative;cursor:pointer" data-poster-play="' + escHtml(embedSrc) + '"><img src="' + escHtml(lesson.imageUrl) + '" alt="' + escHtml(lesson.title) + '" style="width:100%;height:100%;object-fit:cover;display:block" /><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center"><span style="width:72px;height:72px;border-radius:50%;background:rgba(255,107,0,.95);display:flex;align-items:center;justify-content:center"><svg width="28" height="28" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span></div></div>' + (textHtml ? '<div style="margin-top:16px"><button type="button" class="lesson-copy-btn" style="background:#ff6b00;color:#fff;border:0;border-radius:999px;padding:10px 22px;font-weight:800;cursor:pointer;margin-bottom:10px">Salin tulisan</button>' + textHtml + "</div>" : "")
           : imageHtml ? imageHtml + textHtml : driveId
           ? '<div class="lesson-player"><iframe src="https://drive.google.com/file/d/' + encodeURIComponent(driveId) + '/preview" title="' + escHtml(lesson.title) + '" allowfullscreen allow="autoplay"></iframe>'
@@ -1559,7 +1560,7 @@
           + '<div class="lesson-progress"><div class="lbl">Progres</div><div class="pct">' + st.pct + '%</div>'
           + '<div class="progress-bar"><i style="width:' + st.pct + '%"></i></div></div></div>'
           + '<div class="lesson-layout"><div>'
-          + player
+          + player + driveFallback
           + '<div class="lesson-nav">'
           + '<button class="btn-lesson" type="button" data-lesson-nav="prev"' + (currentLessonIndex === 0 ? " disabled" : "") + '>&lsaquo; Sebelumnya</button>'
           + '<button class="btn-lesson' + (isDone ? " done" : "") + '" type="button" data-lesson-nav="done"' + (currentLessonIndex >= lessons.length - 1 ? "" : " disabled") + '>'
