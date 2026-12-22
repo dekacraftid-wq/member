@@ -237,7 +237,7 @@
       .lesson-progress .progress-bar i{background:var(--orange)}
       .lesson-player{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:16px;overflow:hidden}
       .lesson-player iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
-      .lesson-watermark{position:absolute;right:12px;bottom:52px;z-index:2;pointer-events:none;color:rgba(255,255,255,.75);font-size:.78rem;font-weight:700;text-shadow:0 1px 4px rgba(0,0,0,.7)}
+      .lesson-watermark{position:absolute;right:8px;left:8px;text-align:right;bottom:52px;word-break:break-all;z-index:2;pointer-events:none;color:rgba(255,255,255,.75);font-size:.78rem;font-weight:700;text-shadow:0 1px 4px rgba(0,0,0,.7)}
       .lesson-nav{display:flex;justify-content:space-between;gap:10px;margin:14px 0;flex-wrap:wrap}@media(max-width:640px){.lesson-nav{display:grid;grid-template-columns:1fr 1fr}.lesson-nav [data-lesson-nav="prev"]{order:1}.lesson-nav [data-lesson-nav="next"]{order:2}.lesson-nav [data-lesson-nav="done"]{order:3;grid-column:1/-1}}
       .btn-lesson{flex:1;min-width:130px;display:flex;align-items:center;justify-content:center;gap:7px;background:var(--white);border:1.5px solid var(--line);color:var(--navy);font:inherit;font-weight:700;font-size:.92rem;padding:12px 14px;border-radius:12px;min-height:48px;cursor:pointer}
       .btn-lesson:disabled{opacity:.45;cursor:default}
@@ -1496,9 +1496,9 @@
           ? '<div class="lesson-info"><img src="' + escHtml(lesson.imageUrl) + '" alt="' + escHtml(lesson.title) + '" style="width:100%;border-radius:14px;display:block" /></div>'
           : "";
         var textHtml = lesson.text
-          ? '<div class="lesson-info" style="white-space:pre-line;line-height:1.7">'
+          ? '<div class="lesson-info lesson-text-wrap" style="white-space:pre-line;line-height:1.7' + (lesson.text.length>600 ? ';max-height:180px;overflow:hidden;position:relative' : '') + '">'
             + escHtml(lesson.text).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>')
-            + "</div>"
+            + "</div>" + (lesson.text.length>600 ? '<button type="button" class="lesson-more-btn" style="background:none;border:0;color:#ff6b00;font-weight:800;cursor:pointer;padding:8px 0">Tampilkan lebih banyak</button>' : "")
           : "";
         var embedSrc = driveId ? "https://drive.google.com/file/d/" + encodeURIComponent(driveId) + "/preview" : videoId ? "https://www.youtube.com/embed/" + encodeURIComponent(videoId) + "?rel=0&modestbranding=1&autoplay=1" : "";
         var driveFallback = driveId ? '<div style="margin-top:10px"><a class="access-link" href="https://drive.google.com/file/d/' + encodeURIComponent(driveId) + '/view" target="_blank" rel="noopener"><span>Video hitam / tidak jalan? Buka rekaman di Google Drive</span></a></div>' : "";
